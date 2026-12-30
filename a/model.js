@@ -1,4 +1,4 @@
-import * as T from './three.js'
+﻿import * as T from './three.js'
 const host=document.querySelector('.model'),m=host.classList.contains('flower')
 const scene=new T.Scene(),group=new T.Group(),cam=new T.PerspectiveCamera(32,1,1,1500)
 scene.add(group)
@@ -49,9 +49,14 @@ case 'Q':s.quadraticCurveTo(X(),Y(),X(),Y());break
 case 'Z':s.closePath();mesh(s,p===svg.lastElementChild?0xffead1:0xff671f,2.4,32)
 }}}}
 const btn=host.querySelector('button')
-let elapsed=0,prev=0,active=true,paused=matchMedia('(prefers-reduced-motion: reduce)').matches,raf,dx=0,dy=0
+let elapsed=0,prev=0,active=true,paused=matchMedia('(prefers-reduced-motion: reduce)').matches,raf
 function draw(t){
-group.rotation.set((m?.28:-.24)+.1*Math.sin(t)+dy,(m?-.48+t: -.47+.24*Math.sin(t)) +dx,(m?-.18:.13)+.04*Math.sin(t))
+const angle = m ? t - 0.48 : t * 0.7 - 0.47
+group.rotation.set(
+  (m ? 0.28 : -0.24) + 0.1 * Math.sin(t),
+  angle,
+  (m ? -0.18 : 0.13) + 0.04 * Math.sin(t)
+)
 renderer.render(scene,cam)}
 function frame(now){
 if(now-prev>=32){elapsed+=Math.min(now-prev,60);prev=now;draw(elapsed*.00055)}
@@ -59,8 +64,6 @@ raf=requestAnimationFrame(frame)}
 function sync(){cancelAnimationFrame(raf);host.classList.toggle('still',paused);btn.setAttribute('aria-pressed',String(paused));if(active&&!paused&&!document.hidden)raf=requestAnimationFrame(frame)}
 draw(0);host.append(renderer.domElement);host.classList.add('loaded');btn.hidden=false
 btn.onclick=()=>{paused=!paused;sync()}
-host.onpointermove=e=>{if(e.pointerType==='mouse'){const r=host.getBoundingClientRect();dx=((e.clientX-r.left)/r.width-.5)*.4;dy=((e.clientY-r.top)/r.height-.5)*.35}}
-host.onpointerleave=()=>{dx=dy=0}
 new IntersectionObserver(([e])=>{active=e.isIntersecting;sync()}).observe(host)
 document.addEventListener('visibilitychange',sync);sync()
 
